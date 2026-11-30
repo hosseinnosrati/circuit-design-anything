@@ -7,6 +7,7 @@
 [![Tests](https://img.shields.io/badge/Tests-12%2F12%20Passing-success.svg)](tests/)
 [![Architecture](https://img.shields.io/badge/Architecture-Closed--Loop%20EDA-orange.svg)](#architecture)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://circuit-design-anything-sgsl7u3hcr76gy96xsltgg.streamlit.app/)
+[![M8ven Score](https://m8ven.ai/badge/mcp/hosseinnosrati-circuit-design-anything)](https://m8ven.ai/mcp/hosseinnosrati-circuit-design-anything?s=readme)
 
 > **Autonomous Electronic Design Automation (EDA) MCP Server for AI Agents.**  
 > Turn **Claude Code**, **Cursor**, **Windsurf**, and LLMs into hardware engineers equipped with closed-loop SPICE simulation, IEC 60063 component snapping, vector schematic rendering, and KiCad PCB netlist generation.
