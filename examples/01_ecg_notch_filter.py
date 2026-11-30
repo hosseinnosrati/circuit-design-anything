@@ -20,14 +20,23 @@ def main():
     print(f"[+] Frequency Deviation: {result['error_percent']} %\n")
 
     print("[+] Commercial Component Selection (E24 Standard):")
-    for name, comp in result['components'].items():
-        if isinstance(comp, dict):
-            print(f"    - {name:16}: {comp['formatted']:>10} (Error: {comp['error_percent']:+.2f}%)")
+    for name, comp in result["components"].items():
+        if isinstance(comp, dict) and "formatted" in comp and "error_percent" in comp:
+            print(f"    - {name:16}: {comp['formatted']:>12} (snap error: {comp['error_percent']:+.2f}%)")
+        elif isinstance(comp, dict):
+            print(f"    - {name:16}: {comp.get('formatted', comp)}")
         else:
             print(f"    - {name:16}: {comp}")
 
+    print(f"\n[+] Simulated notch depth: {result['notch_depth_db']} dB")
+    print(f"[+] Attenuation at {result['target_notch_hz']:.0f} Hz: {result['attenuation_at_target_db']} dB")
+    print(f"[+] Closed-loop iterations: {result['iterations']}  status: {result['status']}")
+
+    print("\n[+] Simulated Bode plot:")
+    print(result["simulation"]["ascii_plot"])
+
     print("\n[+] Bill of Materials (BOM):")
-    print(result['bom_table'])
+    print(result["bom_table"])
 
     # Save SVG schematic
     svg_filename = "ecg_notch_filter_50hz.svg"
