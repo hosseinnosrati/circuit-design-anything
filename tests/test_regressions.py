@@ -10,6 +10,7 @@ import ast
 import asyncio
 import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -427,12 +428,13 @@ class TestMCPTools(unittest.TestCase):
         self.assertEqual(match["status"], "SUCCESS")
         params = compute_s_parameters("R1 in out 50\n", 1e6)
         self.assertEqual(params["status"], "SUCCESS")
-        rendered = render_schematic_to_file(
-            "rc_lowpass", "10 kΩ", "10 kΩ", "100 nF", "100 nF",
-            output_filepath="/tmp/cda-regression.svg",
-        )
-        self.assertEqual(rendered["status"], "SUCCESS")
-        self.assertTrue(Path(rendered["output_path"]).is_file())
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = render_schematic_to_file(
+                "rc_lowpass", "10 kΩ", "10 kΩ", "100 nF", "100 nF",
+                output_filepath=str(Path(directory) / "cda-regression.svg"),
+            )
+            self.assertEqual(rendered["status"], "SUCCESS", rendered)
+            self.assertTrue(Path(rendered["output_path"]).is_file())
 
     def test_skill_manifest_uses_registered_names(self):
         skill = json.loads((ROOT / "agensi" / "skill.json").read_text())
