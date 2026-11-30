@@ -101,7 +101,9 @@ class SchematicRenderer:
         r_val: str = "15.9 kΩ",
         c_val: str = "200 nF",
         opamp_name: str = "U1 (OPA1612)",
-        output_path: Optional[str] = None
+        output_path: Optional[str] = None,
+        r_shunt_val: str = "R/2",
+        c_shunt_val: str = "2C",
     ) -> str:
         """Render active Twin-T Notch filter for powerline hum elimination (50/60Hz)."""
         with schemdraw.Drawing(show=False) as d:
@@ -118,7 +120,7 @@ class SchematicRenderer:
 
             # Shunt C from mid_r
             d.push()
-            d += elm.Capacitor().down().at(mid_r.center).label(f"2C")
+            d += elm.Capacitor().down().at(mid_r.center).label(f"2C\n{c_shunt_val}")
             d += elm.Ground()
             d.pop()
 
@@ -133,7 +135,7 @@ class SchematicRenderer:
 
             # Shunt R from mid_c
             d.push()
-            d += elm.Resistor().down().at(mid_c.center).label("R/2")
+            d += elm.Resistor().down().at(mid_c.center).label(f"R/2\n{r_shunt_val}")
             d += elm.Ground()
             d.pop()
 

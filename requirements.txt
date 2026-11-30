@@ -1,8 +1,6 @@
-fastmcp>=4.0.0
-mcp>=1.0.0
-numpy>=1.24.0
-scipy>=1.10.0
-schemdraw>=0.18.0
-matplotlib>=3.7.0
-streamlit>=1.30.0
+# Streamlit Cloud install. Core dependencies live in pyproject.toml.
+# matplotlib and streamlit are the "studio" extra: pip install -e ".[studio]"
+-e .
+streamlit>=1.32
+matplotlib>=3.7
 
