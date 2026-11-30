@@ -1,6 +1,6 @@
 """Example 03: Precision Instrumentation Amplifier Synthesis (AD620 / INA128).
 
-Demonstrates medical/sensor front-end gain stage synthesis with 0.1% E96 resistors.
+Demonstrates a front-end gain stage. Rg is snapped to the E96 grid (1% steps, not 0.1%) and the gain is the simulated value.
 """
 
 from cda.templates import synthesize_instrumentation_amp

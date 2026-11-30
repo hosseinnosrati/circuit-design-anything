@@ -1,7 +1,7 @@
 {
   "name": "circuit-design-anything",
   "displayName": "Circuit Design Anything (CDA) — Autonomous EDA & SPICE Synthesis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Autonomous electronic design automation for AI agents. Run deterministic Modified Nodal Analysis (MNA) SPICE AC sweeps, snap theoretical component values to real-world IEC 60063 standards (E12, E24, E96 1%), and export KiCad PCB netlists directly in Claude Code, Cursor, and Copilot.",
   "author": {
     "name": "Mohammad Hossein Nosrati",
@@ -48,16 +48,32 @@
   },
   "tools": [
     {
-      "name": "simulate_ac",
-      "description": "Performs deterministic Modified Nodal Analysis (MNA) AC frequency simulation on arbitrary two-port networks, computing magnitude, phase, -3dB cutoff frequency, and phase margin."
+      "name": "synthesize_active_filter",
+      "description": "Closed-loop synthesis: snap to IEC 60063, simulate with modified nodal analysis, and adjust until the simulated cutoff, notch, or gain is inside tolerance."
     },
     {
-      "name": "pick_standard_parts",
-      "description": "Snaps continuous theoretical resistor and capacitor values to commercially manufactured IEC 60063 decades (E12 10%, E24 5%, or E96 1% precision)."
+      "name": "simulate_spice_netlist",
+      "description": "Modified nodal AC sweep of an R/L/C netlist with independent sources, a VCVS, and a finite-gain op-amp. Unsupported elements return an error."
     },
     {
-      "name": "export_kicad",
-      "description": "Synthesizes vector schematics and generates complete KiCad PCB netlists and Bill of Materials (BOM) files ready for hardware PCB manufacturing."
+      "name": "snap_component_to_standard",
+      "description": "Snaps a resistor, capacitor, or inductor to the IEC 60063 E12, E24, or E96 grid."
+    },
+    {
+      "name": "render_schematic_to_file",
+      "description": "Writes a Schemdraw SVG schematic for the RC, Sallen-Key, or twin-T templates."
+    },
+    {
+      "name": "run_monte_carlo",
+      "description": "Monte Carlo yield: each run re-solves the netlist and counts how many meet a numeric spec."
+    },
+    {
+      "name": "design_l_network_match",
+      "description": "Two-element L-section match between real impedances, verified by the AC solver."
+    },
+    {
+      "name": "compute_s_parameters",
+      "description": "Grounded two-port S-parameters from the modified nodal matrix at one frequency."
     }
   ]
 }

@@ -11,7 +11,7 @@ Large Language Models typically struggle with physical electronics: they recomme
 * **Modified Nodal Analysis (MNA) AC Solver:** Real-time frequency response sweeps, -3dB bandwidth extraction, and Bode plot synthesis without external SPICE binaries.
 * **IEC 60063 Standard Parts Picker:** Automatically maps arbitrary theoretical values to commercial decades (E12, E24, and 1% precision E96).
 * **KiCad & Schemdraw Synthesis:** Generates production-ready KiCad PCB netlists and Schemdraw vector schematics.
-* **100% Deterministic & Tested:** 12/12 unit tests passing in ~1.0 second with strictly zero external cloud API dependencies.
+* **Deterministic and local:** the unit suite runs with `python -m unittest discover -s tests`. No cloud API is required for a solve.
 
 ## Installation for AI Agents
 Users can install CDA directly into their Claude Desktop or agent configuration:
@@ -20,12 +20,18 @@ Users can install CDA directly into their Claude Desktop or agent configuration:
 {
   "mcpServers": {
     "circuit-design-anything": {
-      "command": "python",
-      "args": ["-m", "cda.server"]
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/hosseinnosrati/circuit-design-anything.git",
+        "circuit-design-anything"
+      ]
     }
   }
 }
 ```
+
+After the package is on PyPI, `args` can be `["circuit-design-anything"]`. `python -m cda` works once the package is installed; it does not need `PYTHONPATH`.
 
 ## Developer Information
 * **Author:** Mohammad Hossein Nosrati

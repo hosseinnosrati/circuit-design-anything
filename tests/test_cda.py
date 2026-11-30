@@ -46,16 +46,20 @@ class TestCDASpice(unittest.TestCase):
 
     def test_netlist_simulation(self):
         netlist = """
+        Vin in 0 AC 1
         R1 in out 10k
         C1 out 0 100n
         """
         res = CircuitSimulator.simulate_netlist(netlist)
         self.assertEqual(res.status, "SUCCESS")
+        self.assertEqual(res.response_type, "lowpass")
         self.assertIsNotNone(res.cutoff_freq_hz)
+        self.assertAlmostEqual(res.cutoff_freq_hz, 159.15, delta=5)
         self.assertTrue(len(res.ascii_bode_plot) > 50)
 
     def test_monte_carlo_analysis(self):
         netlist = """
+        Vin in 0 AC 1
         R1 in out 10k
         C1 out 0 100n
         """
@@ -94,14 +98,16 @@ class TestCDAKiCad(unittest.TestCase):
             ComponentItem("C1", "100 nF", "Capacitor_SMD:C_0805", "5% C0G"),
         ]
         csv_data = KiCadExporter.generate_bom_csv(items)
-        self.assertIn("Designator,Value,Package/Footprint", csv_data)
-        self.assertIn("R1,10 kΩ", csv_data)
+        self.assertTrue(csv_data.startswith("Comment,Designator,Footprint,LCSC Part #"))
+        self.assertIn("R1", csv_data)
+        self.assertIn("10 kΩ", csv_data)
 
     def test_kicad_netlist(self):
         items = [ComponentItem("R1", "10 kΩ", "R_0805", "1%")]
         nets = {"Vin": ["R1:1"]}
         net_text = KiCadExporter.generate_kicad_netlist("TestProj", items, nets)
-        self.assertIn("(export (version D)", net_text)
+        self.assertIn('(export (version "E")', net_text)
+        self.assertNotIn("(version D", net_text)
         self.assertIn('(comp (ref "R1")', net_text)
 
 

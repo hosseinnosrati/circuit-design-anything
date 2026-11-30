@@ -45,6 +45,15 @@ _SERIES_MAP = {
     ESeries.E96: E96_BASE,
 }
 
+# IEC 60063 is a preferred-number grid. The tolerance class customarily
+# stocked on that grid (not a property of the number itself) is:
+# E12 ±10%, E24 ±5%, E96 ±1%. E96 is not 0.1%.
+SERIES_TOLERANCE_PERCENT = {
+    "E12": 10.0,
+    "E24": 5.0,
+    "E96": 1.0,
+}
+
 
 def snap_component_value(
     value: float,
@@ -106,8 +115,9 @@ def format_engineering_unit(val: float, comp_type: str) -> str:
 
     if "res" in comp_type:
         unit = "Ω"
+        # "meg", not "M": in SPICE a bare M/m suffix is milli (1e-3).
         if val >= 1e6:
-            return f"{val / 1e6:.3g} M{unit}"
+            return f"{val / 1e6:.3g} meg{unit}"
         elif val >= 1e3:
             return f"{val / 1e3:.3g} k{unit}"
         elif val < 1.0:
@@ -137,4 +147,94 @@ def format_engineering_unit(val: float, comp_type: str) -> str:
         return f"{val:.3g} {unit}"
 
     return f"{val:.3g}"
+
+
+def series_tolerance_percent(series: ESeries | str) -> float:
+    """Customary tolerance stocked on an IEC 60063 grid (percent)."""
+    if isinstance(series, ESeries):
+        key = series.value
+    else:
+        key = str(series).upper()
+    try:
+        return SERIES_TOLERANCE_PERCENT[key]
+    except KeyError as exc:
+        raise ValueError(f"Unknown IEC series {series!r}. Use E12, E24, or E96.") from exc
+
+
+def resistor_description(series: ESeries | str) -> str:
+    """BOM description that matches the series actually used."""
+    key = series.value if isinstance(series, ESeries) else str(series).upper()
+    tol = series_tolerance_percent(key)
+    film = "thin-film" if key == "E96" else "thick-film"
+    return f"{film} resistor, IEC {key} grid, ±{tol:g}%"
+
+
+def capacitor_description(
+    value_f: float,
+    series: ESeries | str,
+    dielectric: str | None = None,
+) -> str:
+    """Dielectric note chosen from the capacitance, tolerance from the series.
+
+    A 10 µF part is not described as C0G, and an E12 value is not described
+    as 1% or 0.1%.
+    """
+    key = series.value if isinstance(series, ESeries) else str(series).upper()
+    tol = series_tolerance_percent(key)
+    if dielectric:
+        diel = dielectric
+    elif value_f <= 10e-9:
+        diel = "C0G/NP0 ceramic"
+    elif value_f <= 1e-6:
+        diel = "X7R ceramic"
+    else:
+        diel = "X5R ceramic or electrolytic"
+    return f"{diel}, IEC {key} nominal, ±{tol:g}% value grid"
+
+
+def standard_neighbors(
+    value: float,
+    series: ESeries | str = ESeries.E24,
+    radius: int = 3,
+) -> List[float]:
+    """Return the snapped value and up to ``radius`` E-series steps on either side.
+
+    Decade edges wrap (9.1 kΩ + one step is 10 kΩ on E24).
+    """
+    if value <= 0:
+        raise ValueError("Component values must be strictly positive (> 0).")
+    if isinstance(series, str):
+        series = ESeries(series.upper())
+    base = _SERIES_MAP[series]
+    snapped = float(snap_component_value(value, series=series)["standard_value"])
+    decade = math.floor(math.log10(snapped))
+    mantissa = snapped / (10 ** decade)
+    idx = min(range(len(base)), key=lambda i: abs(base[i] - mantissa))
+    # Correct decade if snapping landed on 10.0 written as 1.0 * 10^(decade+1)
+    # and the min-distance index is the last or first entry.
+    if abs(base[idx] * (10 ** decade) - snapped) / snapped > 1e-6:
+        decade = math.floor(math.log10(snapped) + 1e-12)
+        mantissa = snapped / (10 ** decade)
+        idx = min(range(len(base)), key=lambda i: abs(base[i] - mantissa))
+
+    values: List[float] = []
+    for offset in range(-radius, radius + 1):
+        i = idx + offset
+        dec = decade
+        n = len(base)
+        while i >= n:
+            i -= n
+            dec += 1
+        while i < 0:
+            i += n
+            dec -= 1
+        values.append(float(f"{base[i] * (10 ** dec):.6g}"))
+    # Unique, stable, nearest-first is not required; callers sort as they wish.
+    seen = set()
+    ordered: List[float] = []
+    for v in values:
+        if v not in seen and v > 0:
+            seen.add(v)
+            ordered.append(v)
+    return ordered
 
